@@ -26,10 +26,17 @@ public class CustomUserDetailsService implements UserDetailsService {
                                 "User not found with email: " + email
                         ));
 
+        String role = user.getRole();
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        } else if (role.startsWith("ROLE_")) {
+            role = role.substring(5);
+        }
+
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRole())
+                .roles(role)
                 .build();
     }
 }

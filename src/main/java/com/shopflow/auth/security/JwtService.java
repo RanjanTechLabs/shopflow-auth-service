@@ -13,19 +13,24 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secret;
+    private final SecretKey signingKey;
+    private final long expiration;
 
-    @Value("${jwt.expiration}")
-    private long expiration;
-
-    private SecretKey getSigningKey() {
-
-        return Keys.hmacShaKeyFor(
+    public JwtService(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") long expiration) {
+        this.signingKey = Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
         );
+        this.expiration = expiration;
     }
 
+    // Returns the signing key used for JWT operations.
+    private SecretKey getSigningKey() {
+        return signingKey;
+    }
+
+    // Generates a JWT token for the given user details.
     public String generateToken(UserDetails userDetails) {
 
         return Jwts.builder()
@@ -38,6 +43,7 @@ public class JwtService {
                 .compact();
     }
 
+    // Extracts the username (subject) from the given JWT token.
     public String extractUsername(String token) {
 
         return Jwts.parser()
@@ -48,6 +54,7 @@ public class JwtService {
                 .getSubject();
     }
 
+    // Validates the given JWT token against the provided user details.
     public boolean isTokenValid(
             String token,
             UserDetails userDetails) {
@@ -58,6 +65,7 @@ public class JwtService {
                 && !isTokenExpired(token);
     }
 
+    // Checks if the given JWT token has expired.
     private boolean isTokenExpired(String token) {
 
         Date expiration = Jwts.parser()
